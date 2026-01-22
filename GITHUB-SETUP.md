@@ -1,8 +1,11 @@
 # GitHub Setup Instructions
 
-## Repository Created Locally ✅
+## ✅ Repository Created Locally
 
-The git repository has been initialized and all files have been committed.
+The git repository has been initialized and all files have been committed to the `main` branch.
+
+**Commit**: `b569b06` - Initial commit: AI Code Review Assistant
+**Files committed**: 64 files (all source code, documentation, and configuration)
 
 ## Next Steps: Push to GitHub
 
@@ -26,8 +29,7 @@ git remote add origin https://github.com/YOUR_USERNAME/cf_ai_code_review.git
 # Or if using SSH:
 # git remote add origin git@github.com:YOUR_USERNAME/cf_ai_code_review.git
 
-# Push to GitHub
-git branch -M main
+# Push to GitHub (branch is already named 'main')
 git push -u origin main
 ```
 

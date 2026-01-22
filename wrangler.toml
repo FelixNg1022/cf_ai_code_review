@@ -1,0 +1,31 @@
+name = "cf-ai-code-review"
+main = "src/worker/index.ts"
+compatibility_date = "2024-11-01"
+account_id = "f5f6d0d810525fc3402dd8533befed33"
+
+# AI bindings require remote mode in Wrangler v4
+# Durable Objects will still run locally via Miniflare
+
+[env.production]
+name = "cf-ai-code-review-prod"
+
+[[durable_objects.bindings]]
+name = "SESSION_STORE"
+class_name = "SessionStore"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["SessionStore"]
+
+[ai]
+binding = "AI"
+remote = true
+
+[vars]
+ENVIRONMENT = "development"
+# Optional: Configure allowed origins (comma-separated). Use "*" for all origins in dev.
+# ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:3000"
+# Optional: Maximum code length in bytes (default: 51200 = 50KB)
+# MAX_CODE_LENGTH = "51200"
+# Optional: Session TTL in days (default: 30)
+# SESSION_TTL_DAYS = "30"

@@ -1,0 +1,35 @@
+{
+  "name": "cf_ai_code_review",
+  "version": "1.0.0",
+  "description": "AI-powered code review assistant built on Cloudflare",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:worker\"",
+    "dev:frontend": "cd frontend && npm run dev",
+    "dev:worker": "wrangler dev --remote",
+    "build": "npm run build:frontend && npm run build:worker",
+    "build:frontend": "cd frontend && npm run build",
+    "build:worker": "wrangler deploy --dry-run",
+    "deploy": "npm run build && wrangler deploy",
+    "install:all": "npm install && cd frontend && npm install",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "keywords": [
+    "cloudflare",
+    "ai",
+    "code-review",
+    "llm",
+    "workers"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20241106.0",
+    "concurrently": "^8.2.2",
+    "typescript": "^5.3.3",
+    "vitest": "^2.1.0",
+    "wrangler": "^4.60.0"
+  }
+}

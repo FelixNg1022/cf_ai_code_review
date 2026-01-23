@@ -110,7 +110,10 @@ export function CodeInput({ onSubmit, isLoading }: CodeInputProps) {
           ) : (
             <>
               <span className="relative z-10">Review Code</span>
+              {/* React Bits-inspired shine effect */}
               <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent translate-x-[-100%] group-hover/btn:translate-x-[100%] transition-transform duration-700" />
+              {/* Subtle glow on hover */}
+              <span className="absolute inset-0 rounded-md bg-foreground/5 opacity-0 group-hover/btn:opacity-100 transition-opacity duration-300 blur-xl -z-10" />
             </>
           )}
         </Button>

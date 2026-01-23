@@ -4,6 +4,8 @@ import { ReviewDisplay } from '@/components/ReviewDisplay';
 import { ConversationHistory } from '@/components/ConversationHistory';
 import { FollowUpInput } from '@/components/FollowUpInput';
 import { SkeletonLoader } from '@/components/SkeletonLoader';
+import { BackgroundGrid } from '@/components/BackgroundGrid';
+import { TextReveal } from '@/components/TextReveal';
 import { useToast } from '@/components/ui/use-toast';
 import { submitCodeReview, askFollowUp, getSession } from '@/lib/api';
 import { reviewCache } from '@/lib/cache';
@@ -169,7 +171,8 @@ function App() {
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
-      {/* Subtle background gradient animation */}
+      {/* React Bits-inspired background effects */}
+      <BackgroundGrid />
       <div className="fixed inset-0 -z-10">
         <div className="absolute inset-0 bg-gradient-to-br from-background via-secondary/20 to-background animate-gradient opacity-50" />
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-foreground/5 rounded-full blur-3xl animate-float" />
@@ -177,13 +180,17 @@ function App() {
       </div>
       
       <div className="container mx-auto max-w-7xl px-6 lg:px-8 py-8 lg:py-12 relative z-10">
-        <header className="mb-12 animate-slide-in-top">
-          <h1 className="text-3xl lg:text-4xl font-bold mb-3 tracking-tight gradient-text">
-            AI Code Review Assistant
-          </h1>
-          <p className="text-sm text-muted-foreground animate-fade-in" style={{ animationDelay: '200ms' }}>
-            Get instant, AI-powered code reviews with detailed feedback
-          </p>
+        <header className="mb-12">
+          <TextReveal>
+            <h1 className="text-3xl lg:text-4xl font-bold mb-3 tracking-tight gradient-text">
+              AI Code Review Assistant
+            </h1>
+          </TextReveal>
+          <TextReveal delay={200}>
+            <p className="text-sm text-muted-foreground">
+              Get instant, AI-powered code reviews with detailed feedback
+            </p>
+          </TextReveal>
         </header>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

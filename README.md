@@ -26,8 +26,9 @@ An AI-powered code review application built on Cloudflare Workers, featuring rea
 - **Export Functionality**: Export reviews as Markdown or JSON
 - **Search & Filter**: Search review history by code, language, summary, or score
 - **Caching**: In-memory caching for instant repeated reviews
-- **Modern UI**: Built with React, Tailwind CSS, and shadcn/ui components
+- **Modern UI**: Built with React, Tailwind CSS, and shadcn/ui components with React Bits-inspired animations
 - **Real-time Analysis**: Fast, responsive code review with detailed categorization
+- **Enhanced Animations**: Scroll-triggered reveals, floating effects, skeleton loaders, and smooth micro-interactions
 
 ## 📋 Requirements
 
@@ -137,7 +138,13 @@ cf_ai_code_review/
 │   │   │   ├── CodeInput.tsx
 │   │   │   ├── ReviewDisplay.tsx
 │   │   │   ├── ConversationHistory.tsx
-│   │   │   └── FollowUpInput.tsx
+│   │   │   ├── FollowUpInput.tsx
+│   │   │   ├── ScoreCounter.tsx
+│   │   │   ├── SkeletonLoader.tsx
+│   │   │   ├── BackgroundGrid.tsx
+│   │   │   └── TextReveal.tsx
+│   │   ├── hooks/           # Custom React hooks
+│   │   │   └── useScrollReveal.ts
 │   │   ├── lib/             # Utilities
 │   │   │   ├── api.ts       # API client
 │   │   │   ├── cache.ts     # Review caching
@@ -357,6 +364,7 @@ Ask a follow-up question.
 ### Architecture
 
 - **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS + shadcn/ui
+- **UI Enhancements**: React Bits-inspired animations (scroll reveals, skeleton loaders, background effects)
 - **Backend**: Cloudflare Workers + Durable Objects
 - **AI**: Llama 3.3 70B via Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`)
 - **Storage**: Durable Objects for session persistence (30-day TTL, max 50 reviews per session)

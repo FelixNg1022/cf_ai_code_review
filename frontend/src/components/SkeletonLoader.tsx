@@ -6,19 +6,27 @@ interface SkeletonLoaderProps {
   className?: string;
 }
 
+// React Bits-inspired enhanced skeleton with wave animation
+const SkeletonWave = ({ className = '' }: { className?: string }) => (
+  <div className={`relative overflow-hidden ${className}`}>
+    <div className="absolute inset-0 -translate-x-full animate-shimmer-fast bg-gradient-to-r from-transparent via-muted/50 to-transparent" />
+    <div className="h-full w-full bg-secondary" />
+  </div>
+);
+
 export function SkeletonLoader({ type = 'card', lines = 3, className = '' }: SkeletonLoaderProps) {
   if (type === 'card') {
     return (
-      <Card className={`animate-pulse overflow-hidden ${className}`}>
+      <Card className={`overflow-hidden ${className}`}>
         <CardHeader className="space-y-3">
-          <div className="h-6 w-3/4 skeleton rounded-lg" />
-          <div className="h-4 w-1/2 skeleton rounded-lg" />
+          <SkeletonWave className="h-6 w-3/4 rounded-lg" />
+          <SkeletonWave className="h-4 w-1/2 rounded-lg" />
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="h-4 w-full skeleton rounded-lg" />
-          <div className="h-4 w-5/6 skeleton rounded-lg" />
-          <div className="h-4 w-4/6 skeleton rounded-lg" />
-          <div className="h-12 w-full skeleton rounded-lg mt-6" />
+          <SkeletonWave className="h-4 w-full rounded-lg" />
+          <SkeletonWave className="h-4 w-5/6 rounded-lg" />
+          <SkeletonWave className="h-4 w-4/6 rounded-lg" />
+          <SkeletonWave className="h-12 w-full rounded-lg mt-6" />
         </CardContent>
       </Card>
     );
@@ -28,9 +36,9 @@ export function SkeletonLoader({ type = 'card', lines = 3, className = '' }: Ske
     return (
       <div className={`space-y-2 ${className}`}>
         {Array.from({ length: lines }).map((_, i) => (
-          <div
+          <SkeletonWave
             key={i}
-            className={`h-4 skeleton rounded ${
+            className={`h-4 rounded ${
               i === lines - 1 ? 'w-3/4' : 'w-full'
             }`}
           />
@@ -41,7 +49,7 @@ export function SkeletonLoader({ type = 'card', lines = 3, className = '' }: Ske
 
   if (type === 'button') {
     return (
-      <div className={`h-12 w-full skeleton rounded ${className}`} />
+      <SkeletonWave className={`h-12 w-full rounded ${className}`} />
     );
   }
 
@@ -49,7 +57,7 @@ export function SkeletonLoader({ type = 'card', lines = 3, className = '' }: Ske
     return (
       <div className={`space-y-3 ${className}`}>
         {Array.from({ length: lines }).map((_, i) => (
-          <div key={i} className="h-16 skeleton rounded" />
+          <SkeletonWave key={i} className="h-16 rounded" />
         ))}
       </div>
     );

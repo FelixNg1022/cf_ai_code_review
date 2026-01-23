@@ -99,7 +99,6 @@ ${previousContext ? `Previous review context:\n${previousContext}\n\n` : ''}Prov
         reviewResult = parsedResponse;
       } else {
         // Try to find the review data in the response
-        console.warn('Unexpected response structure, attempting to extract review data');
         reviewResult = parsedResponse;
       }
     } else {

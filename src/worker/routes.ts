@@ -39,7 +39,6 @@ export async function handleReview(
         }
       } catch (e) {
         // Session doesn't exist yet, that's fine
-        console.log('No previous session context');
       }
     }
 

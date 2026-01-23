@@ -15,6 +15,8 @@ import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { CodeReview, ReviewResult } from '@/types';
 import { AlertTriangle, Info, CheckCircle2, Bug, Download, FileText } from 'lucide-react';
 import { exportReviewAsMarkdown, exportReviewAsJSON, downloadMarkdown } from '@/lib/export';
+import { ScoreCounter } from '@/components/ScoreCounter';
+import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 interface ReviewDisplayProps {
   review: ReviewResult;
@@ -26,26 +28,25 @@ const severityConfig = {
   critical: {
     icon: AlertTriangle,
     variant: 'destructive' as const,
-    color: 'text-red-500',
+    color: 'text-foreground',
+    bgColor: 'bg-destructive/5',
   },
   warning: {
     icon: AlertTriangle,
     variant: 'secondary' as const,
-    color: 'text-yellow-500',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted/50',
   },
   info: {
     icon: Info,
     variant: 'secondary' as const,
-    color: 'text-blue-500',
+    color: 'text-muted-foreground',
+    bgColor: 'bg-muted/30',
   },
 };
 
 export function ReviewDisplay({ review, language, codeReview }: ReviewDisplayProps) {
-  const getScoreColor = (score: number) => {
-    if (score >= 8) return 'text-green-500';
-    if (score >= 6) return 'text-yellow-500';
-    return 'text-red-500';
-  };
+  const { ref, isVisible } = useScrollReveal({ threshold: 0.2 });
 
   const handleExportMarkdown = () => {
     if (!codeReview) return;
@@ -66,48 +67,63 @@ export function ReviewDisplay({ review, language, codeReview }: ReviewDisplayPro
   ) => {
     if (items.length === 0) {
       return (
-        <div className="text-center py-8 text-muted-foreground">
-          <CheckCircle2 className="h-12 w-12 mx-auto mb-2 text-green-500" />
-          <p>No issues found in this category!</p>
+        <div className="text-center py-12 animate-fade-in">
+          <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-foreground" />
+          <p className="text-sm text-muted-foreground">No issues found in this category!</p>
         </div>
       );
     }
 
     return (
-      <Accordion type="single" collapsible className="w-full">
+      <Accordion type="single" collapsible className="w-full space-y-2">
         {items.map((item, index) => {
           const config = severityConfig[item.severity];
           const Icon = config.icon;
           return (
-            <AccordionItem key={index} value={`item-${index}`}>
-              <AccordionTrigger>
-                <div className="flex items-center gap-2">
-                  <Icon className={`h-4 w-4 ${config.color}`} />
-                  <span className="font-medium">{item.title}</span>
-                  <Badge variant={config.variant}>{item.severity}</Badge>
+            <AccordionItem 
+              key={index} 
+              value={`item-${index}`}
+              className="rounded-lg overflow-hidden transition-all duration-300 hover:bg-accent hover:shadow-md hover:-translate-y-0.5"
+              style={{ animationDelay: `${index * 50}ms` }}
+            >
+              <AccordionTrigger className="px-4 py-3 hover:no-underline group">
+                <div className="flex items-center gap-3 w-full">
+                  <div className={`p-2 rounded ${config.bgColor} transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 group-hover:shadow-md`}>
+                    <Icon className={`h-4 w-4 ${config.color} transition-transform duration-300 group-hover:scale-110`} />
+                  </div>
+                  <span className="font-medium text-left flex-1">{item.title}</span>
+                  <Badge variant={config.variant} className="text-xs">
+                    {item.severity}
+                  </Badge>
                   {item.line && (
-                    <Badge variant="outline">Line {item.line}</Badge>
+                    <Badge variant="outline" className="text-xs">
+                      Line {item.line}
+                    </Badge>
                   )}
                 </div>
               </AccordionTrigger>
-              <AccordionContent>
-                <div className="space-y-3">
-                  <p className="text-sm">{item.description}</p>
+              <AccordionContent className="px-4 pb-4 animate-slide-down">
+                <div className="space-y-4 pt-2">
+                  <p className="text-sm leading-relaxed">{item.description}</p>
                   {item.suggestion && (
-                    <Alert>
-                      <AlertTitle>Suggestion</AlertTitle>
-                      <AlertDescription>{item.suggestion}</AlertDescription>
+                    <Alert className="bg-accent/50">
+                      <AlertTitle className="text-sm font-semibold">Suggestion</AlertTitle>
+                      <AlertDescription className="text-sm mt-1">
+                        {item.suggestion}
+                      </AlertDescription>
                     </Alert>
                   )}
                   {item.codeExample && (
-                    <div>
-                      <p className="text-sm font-medium mb-2">Example fix:</p>
+                    <div className="animate-fade-in">
+                      <p className="text-xs font-medium mb-2">Example fix:</p>
                       <SyntaxHighlighter
                         language={language}
                         style={vscDarkPlus}
                         customStyle={{
-                          borderRadius: '0.5rem',
-                          fontSize: '0.875rem',
+                          borderRadius: '8px',
+                          fontSize: '13px',
+                          padding: '16px',
+                          background: 'hsl(var(--secondary))',
                         }}
                       >
                         {item.codeExample}
@@ -124,23 +140,33 @@ export function ReviewDisplay({ review, language, codeReview }: ReviewDisplayPro
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>Review Results</CardTitle>
-          <div className="flex items-center gap-2">
+    <Card 
+      ref={ref}
+      className={`transition-all duration-700 hover-lift glow-effect ${
+        isVisible ? 'animate-scale-in-bounce opacity-100' : 'opacity-0 scale-95'
+      }`}
+    >
+      <CardHeader className="pb-6">
+        <div className="flex items-start justify-between mb-4">
+          <CardTitle className="text-2xl font-semibold tracking-tight gradient-text">
+            Review Results
+          </CardTitle>
+          <div className="flex items-center gap-3 animate-float">
             <span className="text-sm text-muted-foreground">Score:</span>
-            <span className={`text-2xl font-bold ${getScoreColor(review.score)}`}>
-              {review.score}/10
-            </span>
+            <div className="relative">
+              <ScoreCounter score={review.score} />
+              <div className="absolute inset-0 bg-foreground/5 rounded blur-xl -z-10 animate-glow" />
+            </div>
           </div>
         </div>
-        <div className="flex items-center justify-between mt-2">
+        <div className="flex items-start justify-between gap-4">
           {review.summary && (
-            <p className="text-sm text-muted-foreground flex-1">{review.summary}</p>
+            <p className="text-sm text-muted-foreground flex-1 animate-fade-in">
+              {review.summary}
+            </p>
           )}
           {codeReview && (
-            <div className="flex gap-2 ml-4">
+            <div className="flex gap-2 animate-fade-in" style={{ animationDelay: '200ms' }}>
               <Button
                 variant="outline"
                 size="sm"
@@ -165,36 +191,51 @@ export function ReviewDisplay({ review, language, codeReview }: ReviewDisplayPro
       </CardHeader>
       <CardContent>
         <Tabs defaultValue="security" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="security">
+          <TabsList className="grid w-full grid-cols-5 bg-secondary/50 backdrop-blur-sm">
+            <TabsTrigger 
+              value="security" 
+              className="text-xs transition-all duration-300 hover:scale-105 data-[state=active]:scale-105"
+            >
               Security ({review.categories.security.length})
             </TabsTrigger>
-            <TabsTrigger value="performance">
+            <TabsTrigger 
+              value="performance" 
+              className="text-xs transition-all duration-300 hover:scale-105 data-[state=active]:scale-105"
+            >
               Performance ({review.categories.performance.length})
             </TabsTrigger>
-            <TabsTrigger value="quality">
+            <TabsTrigger 
+              value="quality" 
+              className="text-xs transition-all duration-300 hover:scale-105 data-[state=active]:scale-105"
+            >
               Quality ({review.categories.quality.length})
             </TabsTrigger>
-            <TabsTrigger value="bestPractices">
+            <TabsTrigger 
+              value="bestPractices" 
+              className="text-xs transition-all duration-300 hover:scale-105 data-[state=active]:scale-105"
+            >
               Best Practices ({review.categories.bestPractices.length})
             </TabsTrigger>
-            <TabsTrigger value="bugs">
+            <TabsTrigger 
+              value="bugs" 
+              className="text-xs transition-all duration-300 hover:scale-105 data-[state=active]:scale-105"
+            >
               Bugs ({review.categories.bugs.length})
             </TabsTrigger>
           </TabsList>
-          <TabsContent value="security" className="mt-4">
+          <TabsContent value="security" className="mt-6 animate-fade-in">
             {renderCategory('Security Issues', review.categories.security, <AlertTriangle />)}
           </TabsContent>
-          <TabsContent value="performance" className="mt-4">
+          <TabsContent value="performance" className="mt-6 animate-fade-in">
             {renderCategory('Performance Issues', review.categories.performance, <AlertTriangle />)}
           </TabsContent>
-          <TabsContent value="quality" className="mt-4">
+          <TabsContent value="quality" className="mt-6 animate-fade-in">
             {renderCategory('Code Quality', review.categories.quality, <Info />)}
           </TabsContent>
-          <TabsContent value="bestPractices" className="mt-4">
+          <TabsContent value="bestPractices" className="mt-6 animate-fade-in">
             {renderCategory('Best Practices', review.categories.bestPractices, <CheckCircle2 />)}
           </TabsContent>
-          <TabsContent value="bugs" className="mt-4">
+          <TabsContent value="bugs" className="mt-6 animate-fade-in">
             {renderCategory('Potential Bugs', review.categories.bugs, <Bug />)}
           </TabsContent>
         </Tabs>

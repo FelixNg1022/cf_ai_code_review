@@ -261,12 +261,12 @@ The AI should identify:
 
 ### Comprehensive Testing
 
-See `STEP-BY-STEP-TESTING.md` for detailed testing procedures covering:
-- Export functionality
+Test the following features:
+- Export functionality (Markdown and JSON)
 - Follow-up questions
-- Search/filter
-- Caching
-- Multiple languages
+- Search/filter in review history
+- Caching (submit same code twice)
+- Multiple programming languages
 
 ## 📝 API Endpoints
 
@@ -365,7 +365,7 @@ Ask a follow-up question.
 ## 📚 Documentation
 
 - **README.md** - Complete project documentation with setup and running instructions
-- **PROMPTS.md** - All AI prompts used in the application (required for assessment)
+- **PROMPTS.md** - All AI prompts used in the application (required for assessment submission)
 
 ## ✅ Assessment Requirements Checklist
 

@@ -13,16 +13,41 @@ name = "cf-ai-code-review-prod"
 name = "SESSION_STORE"
 class_name = "SessionStore"
 
+[[durable_objects.bindings]]
+name = "USER_STORE"
+class_name = "UserStore"
+
 [[migrations]]
 tag = "v1"
 new_classes = ["SessionStore"]
+
+[[migrations]]
+tag = "v2"
+new_classes = ["UserStore"]
 
 [ai]
 binding = "AI"
 remote = true
 
+[[kv_namespaces]]
+binding = "SHARED_REVIEWS"
+id = "a0a167c62e534c469e3d93935248d2f7"
+preview_id = "c3eeb3190438400cbea8510b355cdb5d"
+
+[[kv_namespaces]]
+binding = "AUTH_STATE"
+id = "15d3b48a2ebb4ec8a8ab16625d1a7b54"
+preview_id = "90694205a7414e74be2df8e74aee30ad"
+
 [vars]
 ENVIRONMENT = "development"
+# GitHub OAuth App Client ID (create at https://github.com/settings/developers)
+# GITHUB_CLIENT_ID = "your-github-client-id"
+
+# Set these secrets via `wrangler secret put`:
+# wrangler secret put GITHUB_CLIENT_ID
+# wrangler secret put GITHUB_CLIENT_SECRET
+# wrangler secret put AUTH_SECRET
 # Optional: Configure allowed origins (comma-separated). Use "*" for all origins in dev.
 # ALLOWED_ORIGINS = "http://localhost:5173,http://localhost:3000"
 # Optional: Maximum code length in bytes (default: 51200 = 50KB)

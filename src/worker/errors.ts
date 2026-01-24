@@ -31,8 +31,31 @@ export class StorageError extends Error {
   }
 }
 
-export function handleError(error: unknown): Response {
+export class AuthenticationError extends Error {
+  statusCode = 401;
+  constructor(message: string = 'Authentication required') {
+    super(message);
+    this.name = 'AuthenticationError';
+    Object.setPrototypeOf(this, AuthenticationError.prototype);
+  }
+}
+
+export class AuthorizationError extends Error {
+  statusCode = 403;
+  constructor(message: string = 'Access denied') {
+    super(message);
+    this.name = 'AuthorizationError';
+    Object.setPrototypeOf(this, AuthorizationError.prototype);
+  }
+}
+
+export function handleError(error: unknown, corsHeaders?: Record<string, string>): Response {
   console.error('Error:', error);
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...corsHeaders,
+  };
 
   if (error instanceof ValidationError) {
     return new Response(
@@ -42,7 +65,7 @@ export function handleError(error: unknown): Response {
       }),
       {
         status: error.statusCode,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
       }
     );
   }
@@ -55,7 +78,7 @@ export function handleError(error: unknown): Response {
       }),
       {
         status: 404,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
       }
     );
   }
@@ -68,7 +91,7 @@ export function handleError(error: unknown): Response {
       }),
       {
         status: 503,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
       }
     );
   }
@@ -81,7 +104,33 @@ export function handleError(error: unknown): Response {
       }),
       {
         status: 500,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
+      }
+    );
+  }
+
+  if (error instanceof AuthenticationError) {
+    return new Response(
+      JSON.stringify({
+        error: error.message,
+        code: 'AUTHENTICATION_ERROR',
+      }),
+      {
+        status: 401,
+        headers,
+      }
+    );
+  }
+
+  if (error instanceof AuthorizationError) {
+    return new Response(
+      JSON.stringify({
+        error: error.message,
+        code: 'AUTHORIZATION_ERROR',
+      }),
+      {
+        status: 403,
+        headers,
       }
     );
   }
@@ -94,7 +143,7 @@ export function handleError(error: unknown): Response {
     }),
     {
       status: 500,
-      headers: { 'Content-Type': 'application/json' },
+      headers,
     }
   );
 }

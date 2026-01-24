@@ -6,6 +6,12 @@ describe('Config', () => {
   const mockEnv: Env = {
     AI: {} as any,
     SESSION_STORE: {} as any,
+    USER_STORE: {} as any,
+    SHARED_REVIEWS: {} as any,
+    AUTH_STATE: {} as any,
+    GITHUB_CLIENT_ID: 'test-client-id',
+    GITHUB_CLIENT_SECRET: 'test-client-secret',
+    AUTH_SECRET: 'test-auth-secret',
   };
 
   it('should return default config', () => {

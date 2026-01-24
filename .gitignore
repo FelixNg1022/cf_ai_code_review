@@ -12,6 +12,8 @@ frontend/dist/
 .env
 .env.local
 .env.*.local
+.dev.vars
+frontend/.env.local
 
 # IDE
 .vscode/

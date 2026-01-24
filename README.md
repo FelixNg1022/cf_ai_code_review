@@ -19,6 +19,7 @@ An AI-powered code review application built on Cloudflare Workers, featuring rea
 
 ## 🚀 Features
 
+### Core Features
 - **AI-Powered Code Review**: Uses Llama 3.3 70B (via Cloudflare Workers AI) to analyze code across multiple dimensions
 - **Comprehensive Feedback**: Reviews security, performance, code quality, best practices, and potential bugs
 - **Multi-Language Support**: Supports 12 programming languages (JavaScript, TypeScript, Python, Java, Go, Rust, C++, C, PHP, Ruby, Swift, Kotlin)
@@ -26,9 +27,22 @@ An AI-powered code review application built on Cloudflare Workers, featuring rea
 - **Export Functionality**: Export reviews as Markdown or JSON
 - **Search & Filter**: Search review history by code, language, summary, or score
 - **Caching**: In-memory caching for instant repeated reviews
+
+### New Features
+- **Diff Review**: Review unified diffs with file-by-file analysis and line-specific feedback
+- **GitHub PR Integration**: Review pull requests directly from GitHub URLs with automatic diff extraction
+- **GitHub Authentication**: OAuth 2.0 authentication for accessing private repositories
+- **Review Sharing**: Generate shareable links for code reviews (30-day expiration)
+- **Analytics Dashboard**: Track review statistics, score trends, category breakdowns, and language usage
+- **Dark/Light Theme**: System-aware theme switching with smooth transitions
+- **Multi-Mode Interface**: Switch between Code, Diff, and GitHub PR review modes
+- **User Management**: User profiles, session linking, and authentication state management
+
+### UI/UX
 - **Modern UI**: Built with React, Tailwind CSS, and shadcn/ui components with React Bits-inspired animations
 - **Real-time Analysis**: Fast, responsive code review with detailed categorization
 - **Enhanced Animations**: Scroll-triggered reveals, floating effects, skeleton loaders, and smooth micro-interactions
+- **Responsive Design**: Mobile-friendly layouts and adaptive components
 
 ## 📋 Requirements
 
@@ -70,7 +84,22 @@ Create a `.dev.vars` file in the root directory (for local development):
 ```env
 # Optional: Add any environment variables here
 ENVIRONMENT=development
+
+# GitHub OAuth (optional, for GitHub PR reviews and authentication)
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+AUTH_SECRET=your_random_secret_key_for_jwt_signing
+
+# Optional: GitHub token for public PR reviews (fallback if user not authenticated)
+GITHUB_TOKEN=your_github_personal_access_token
 ```
+
+**Setting up GitHub OAuth:**
+1. Go to GitHub Settings → Developer settings → OAuth Apps
+2. Create a new OAuth App
+3. Set Authorization callback URL to: `http://localhost:8787/api/auth/callback` (dev) or your production URL
+4. Copy Client ID and Client Secret to `.dev.vars`
+5. Generate a random secret for `AUTH_SECRET` (e.g., using `openssl rand -hex 32`)
 
 ### 4. Run Locally
 
@@ -135,16 +164,35 @@ cf_ai_code_review/
 │   ├── src/
 │   │   ├── components/      # React components
 │   │   │   ├── ui/          # shadcn/ui components
+│   │   │   ├── analytics/   # Analytics components
+│   │   │   │   ├── StatCard.tsx
+│   │   │   │   ├── ScoreChart.tsx
+│   │   │   │   └── CategoryBreakdown.tsx
 │   │   │   ├── CodeInput.tsx
 │   │   │   ├── ReviewDisplay.tsx
+│   │   │   ├── DiffInput.tsx
+│   │   │   ├── DiffViewer.tsx
+│   │   │   ├── DiffReviewDisplay.tsx
+│   │   │   ├── GitHubPRInput.tsx
+│   │   │   ├── AnalyticsDashboard.tsx
+│   │   │   ├── ShareButton.tsx
+│   │   │   ├── SharedReviewPage.tsx
+│   │   │   ├── LoginButton.tsx
+│   │   │   ├── UserMenu.tsx
+│   │   │   ├── ThemeToggle.tsx
 │   │   │   ├── ConversationHistory.tsx
 │   │   │   ├── FollowUpInput.tsx
 │   │   │   ├── ScoreCounter.tsx
 │   │   │   ├── SkeletonLoader.tsx
 │   │   │   ├── BackgroundGrid.tsx
 │   │   │   └── TextReveal.tsx
+│   │   ├── context/         # React contexts
+│   │   │   └── AuthContext.tsx
 │   │   ├── hooks/           # Custom React hooks
-│   │   │   └── useScrollReveal.ts
+│   │   │   ├── useScrollReveal.ts
+│   │   │   ├── useAuth.ts
+│   │   │   ├── useTheme.ts
+│   │   │   └── useAnalytics.ts
 │   │   ├── lib/             # Utilities
 │   │   │   ├── api.ts       # API client
 │   │   │   ├── cache.ts     # Review caching
@@ -152,13 +200,20 @@ cf_ai_code_review/
 │   │   ├── types/           # TypeScript types
 │   │   ├── App.tsx          # Main app component
 │   │   └── main.tsx         # Entry point
-│   └── package.json
 ├── src/
 │   └── worker/              # Cloudflare Worker
 │       ├── index.ts         # Main entry point
-│       ├── routes.ts         # API route handlers
-│       ├── llm.ts           # LLM integration
-│       ├── durable-object.ts # Durable Object class
+│       ├── routes.ts        # API route handlers
+│       ├── llm.ts           # LLM integration (code review)
+│       ├── llm-diff.ts      # LLM integration (diff review)
+│       ├── diff.ts          # Diff parsing utilities
+│       ├── github.ts        # GitHub API integration
+│       ├── auth.ts          # Authentication utilities
+│       ├── auth-routes.ts   # Authentication routes
+│       ├── share.ts         # Review sharing utilities
+│       ├── analytics.ts      # Analytics calculations
+│       ├── durable-object.ts # Session Durable Object
+│       ├── user-durable-object.ts # User Durable Object
 │       ├── config.ts        # Configuration management
 │       ├── errors.ts        # Custom error classes
 │       ├── validation.ts    # Input validation
@@ -231,22 +286,54 @@ cf_ai_code_review/
    - Export reviews (MD or JSON buttons)
    - Search review history
    - Submit same code twice to see caching in action
+   - Share reviews with shareable links
+   - View analytics dashboard
+   - Switch between Code, Diff, and GitHub PR modes
+   - Toggle dark/light theme
 
 ## 🔧 Components
 
 ### Frontend Components
 
+**Core Review Components:**
 - **CodeInput**: Code input area with language selection
+- **DiffInput**: Unified diff input with file upload support
+- **GitHubPRInput**: GitHub PR URL input with authenticated user PR selector
 - **ReviewDisplay**: Displays review results in categorized tabs
+- **DiffReviewDisplay**: File-by-file diff review results
+- **DiffViewer**: Visual diff display with syntax highlighting
 - **ConversationHistory**: Sidebar showing all past reviews
 - **FollowUpInput**: Input for asking follow-up questions
+
+**Feature Components:**
+- **AnalyticsDashboard**: Review statistics and trends
+- **ShareButton**: Generate and copy shareable review links
+- **SharedReviewPage**: Public view for shared reviews
+- **LoginButton**: GitHub OAuth authentication
+- **UserMenu**: User profile and logout menu
+- **ThemeToggle**: Light/dark mode switcher
+
+**UI Components:**
+- **SkeletonLoader**: Loading state placeholders
+- **BackgroundGrid**: Animated background effects
+- **TextReveal**: Scroll-triggered text animations
+- **ScoreCounter**: Animated score display
 
 ### Backend Components
 
 - **Worker (index.ts)**: Main API gateway
-- **Routes**: Handles `/api/review`, `/api/session/:id`, `/api/session/:id/followup`
+- **Routes**: Handles all API endpoints (review, diff, PR, auth, share, analytics)
 - **LLM Integration**: Interfaces with Llama 3.3 via Workers AI
-- **Durable Objects**: Manages session state and review history
+  - `llm.ts`: Code review prompts
+  - `llm-diff.ts`: Diff review prompts
+- **Durable Objects**: 
+  - `durable-object.ts`: Session state and review history
+  - `user-durable-object.ts`: User profiles and tokens
+- **GitHub Integration**: `github.ts` - PR fetching, user PRs, comment posting
+- **Authentication**: `auth.ts` - OAuth flow, JWT tokens, user management
+- **Sharing**: `share.ts` - Short ID generation, KV storage
+- **Analytics**: `analytics.ts` - Statistics calculation
+- **Diff Parsing**: `diff.ts` - Unified diff parser
 
 ## 🧪 Testing
 
@@ -269,15 +356,19 @@ The AI should identify:
 ### Comprehensive Testing
 
 Test the following features:
-- Export functionality (Markdown and JSON)
-- Follow-up questions
-- Search/filter in review history
-- Caching (submit same code twice)
-- Multiple programming languages
+- **Code Review**: Export functionality (Markdown and JSON), follow-up questions, search/filter in review history, caching (submit same code twice), multiple programming languages
+- **Diff Review**: Upload a .diff file, paste a unified diff, review with context
+- **GitHub PR Review**: Review a public PR, authenticate and review private PRs, select from your open PRs
+- **Sharing**: Share a review and access it via the shareable link
+- **Analytics**: View dashboard with statistics, score trends, and category breakdowns
+- **Authentication**: Sign in with GitHub, access private repos, logout
+- **Theme**: Toggle between light and dark modes
 
 ## 📝 API Endpoints
 
-### POST `/api/review`
+### Code Review
+
+#### POST `/api/review`
 Submit code for review.
 
 **Request:**
@@ -301,7 +392,7 @@ Submit code for review.
 }
 ```
 
-### GET `/api/session/:sessionId`
+#### GET `/api/session/:sessionId`
 Get review history for a session.
 
 **Response:**
@@ -311,7 +402,7 @@ Get review history for a session.
 }
 ```
 
-### POST `/api/session/:sessionId/followup`
+#### POST `/api/session/:sessionId/followup`
 Ask a follow-up question.
 
 **Request:**
@@ -326,6 +417,192 @@ Ask a follow-up question.
 ```json
 {
   "answer": "..."
+}
+```
+
+### Diff Review
+
+#### POST `/api/diff/review`
+Review a unified diff.
+
+**Request:**
+```json
+{
+  "diff": "diff --git a/file.js b/file.js\n...",
+  "context": "optional context",
+  "sessionId": "optional-session-id"
+}
+```
+
+**Response:**
+```json
+{
+  "review": {
+    "score": 7,
+    "summary": "...",
+    "fileReviews": [...],
+    "overallSuggestions": [...]
+  },
+  "parsedDiff": { ... },
+  "sessionId": "uuid"
+}
+```
+
+### GitHub PR Review
+
+#### POST `/api/github/pr/review`
+Review a GitHub pull request.
+
+**Request:**
+```json
+{
+  "prUrl": "https://github.com/owner/repo/pull/123",
+  "sessionId": "optional-session-id"
+}
+```
+
+**Response:**
+```json
+{
+  "review": { ... },
+  "parsedDiff": { ... },
+  "prInfo": {
+    "title": "...",
+    "author": "...",
+    "baseBranch": "...",
+    "headBranch": "...",
+    "additions": 100,
+    "deletions": 50,
+    "changedFiles": 5
+  },
+  "sessionId": "uuid"
+}
+```
+
+#### GET `/api/github/user/pulls`
+Get authenticated user's open pull requests.
+
+**Response:**
+```json
+{
+  "pulls": [...],
+  "totalCount": 10
+}
+```
+
+#### POST `/api/github/pr/comment`
+Post a comment to a GitHub PR.
+
+**Request:**
+```json
+{
+  "prUrl": "https://github.com/owner/repo/pull/123",
+  "comment": "Review comment text"
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "commentUrl": "https://github.com/...",
+  "commentId": 123456
+}
+```
+
+### Authentication
+
+#### GET `/api/auth/github`
+Initiate GitHub OAuth flow.
+
+**Query Parameters:**
+- `redirectUrl`: Frontend redirect URL after auth
+- `sessionId`: Optional session ID to link
+
+**Response:** Redirects to GitHub OAuth
+
+#### GET `/api/auth/callback`
+OAuth callback endpoint (handled by GitHub redirect).
+
+#### GET `/api/auth/me`
+Get current authenticated user.
+
+**Response:**
+```json
+{
+  "user": {
+    "id": "github:123",
+    "githubLogin": "username",
+    "displayName": "User Name",
+    "avatarUrl": "...",
+    "email": "..."
+  }
+}
+```
+
+#### POST `/api/auth/logout`
+Logout current user.
+
+**Response:**
+```json
+{
+  "success": true
+}
+```
+
+### Sharing
+
+#### POST `/api/share`
+Create a shareable link for a review.
+
+**Request:**
+```json
+{
+  "reviewId": "review-uuid",
+  "sessionId": "session-uuid"
+}
+```
+
+**Response:**
+```json
+{
+  "shortId": "abc123",
+  "shareUrl": "https://..."
+}
+```
+
+#### GET `/api/shared/:shortId`
+Get a shared review by short ID.
+
+**Response:**
+```json
+{
+  "shortId": "abc123",
+  "sessionId": "...",
+  "reviewId": "...",
+  "codeReview": { ... },
+  "createdAt": "...",
+  "expiresAt": "..."
+}
+```
+
+### Analytics
+
+#### GET `/api/analytics`
+Get analytics data for a session.
+
+**Query Parameters:**
+- `sessionId`: Session ID
+
+**Response:**
+```json
+{
+  "totalReviews": 10,
+  "averageScore": 7.5,
+  "scoreDistribution": { ... },
+  "categoryBreakdown": { ... },
+  "languageStats": { ... },
+  "reviewsOverTime": [ ... ]
 }
 ```
 
@@ -365,10 +642,15 @@ Ask a follow-up question.
 
 - **Frontend**: React 19 + TypeScript + Vite + Tailwind CSS + shadcn/ui
 - **UI Enhancements**: React Bits-inspired animations (scroll reveals, skeleton loaders, background effects)
-- **Backend**: Cloudflare Workers + Durable Objects
+- **Backend**: Cloudflare Workers + Durable Objects + KV Storage
 - **AI**: Llama 3.3 70B via Cloudflare Workers AI (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`)
-- **Storage**: Durable Objects for session persistence (30-day TTL, max 50 reviews per session)
+- **Storage**: 
+  - Durable Objects for session persistence (30-day TTL, max 50 reviews per session)
+  - Durable Objects for user data and authentication tokens
+  - KV Storage for OAuth state (10-minute TTL) and shared reviews (30-day TTL)
 - **Caching**: In-memory cache (1-hour TTL, max 50 entries)
+- **Authentication**: GitHub OAuth 2.0 with JWT tokens stored in HttpOnly cookies
+- **External APIs**: GitHub API for PR fetching and commenting
 
 ## 📚 Documentation
 

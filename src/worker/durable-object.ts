@@ -1,4 +1,5 @@
 import type { Env, SessionData, CodeReview } from './types';
+import { calculateAnalytics } from './analytics';
 
 export class SessionStore implements DurableObject {
   state: DurableObjectState;
@@ -17,6 +18,7 @@ export class SessionStore implements DurableObject {
       },
       createdAt: new Date().toISOString(),
       lastAccessed: new Date().toISOString(),
+      isAuthenticated: false,
     };
   }
 
@@ -55,6 +57,7 @@ export class SessionStore implements DurableObject {
         },
         createdAt: new Date().toISOString(),
         lastAccessed: new Date().toISOString(),
+        isAuthenticated: false,
       };
       await this.state.storage.deleteAll();
     }
@@ -90,7 +93,8 @@ export class SessionStore implements DurableObject {
     }
 
     if (path.endsWith('/add-followup')) {
-      const { reviewId, followup } = await request.json();
+      const body = await request.json() as { reviewId: string; followup: any };
+      const { reviewId, followup } = body;
       const review = this.sessionData.reviews.find((r) => r.id === reviewId);
       if (review) {
         if (!review.followups) review.followups = [];
@@ -114,6 +118,38 @@ export class SessionStore implements DurableObject {
       return new Response(JSON.stringify({ success: true }), {
         headers: { 'Content-Type': 'application/json' },
       });
+    }
+
+    if (path.endsWith('/analytics')) {
+      const analytics = calculateAnalytics(this.sessionData.reviews);
+      return new Response(JSON.stringify(analytics), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (path.endsWith('/link-user')) {
+      const body = await request.json() as { userId: string };
+      const { userId } = body;
+
+      this.sessionData.userId = userId;
+      this.sessionData.isAuthenticated = true;
+      await this.state.storage.put('data', this.sessionData);
+
+      return new Response(JSON.stringify({ success: true }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (path.endsWith('/get-user-id')) {
+      return new Response(
+        JSON.stringify({
+          userId: this.sessionData.userId || null,
+          isAuthenticated: this.sessionData.isAuthenticated,
+        }),
+        {
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
     }
 
     return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 });

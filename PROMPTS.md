@@ -6,6 +6,7 @@ This document contains all AI prompts used in the AI Code Review Assistant proje
 
 1. [Code Review Prompt](#code-review-prompt)
 2. [Follow-up Question Prompt](#follow-up-question-prompt)
+3. [Diff Review Prompt](#diff-review-prompt)
 
 ---
 
@@ -158,9 +159,128 @@ Free-form text response explaining the question in detail, referencing the origi
 
 ---
 
+## Diff Review Prompt
+
+### Purpose
+Analyzes code diffs (unified diff format) and provides file-by-file feedback focusing on security, bugs, code quality, best practices, and performance issues in the changed lines.
+
+### Location
+`src/worker/llm-diff.ts` - `reviewDiff()` function
+
+### System Prompt
+
+```
+You are a senior code reviewer analyzing a code diff. Review the changes and provide feedback focusing on:
+
+1. **Security**: Look for security vulnerabilities, unsafe patterns, or exposure of sensitive data
+2. **Bugs**: Identify potential bugs, logic errors, or edge cases not handled
+3. **Code Quality**: Check for code smells, readability issues, or maintainability concerns
+4. **Best Practices**: Ensure adherence to coding standards and best practices
+5. **Performance**: Identify potential performance issues in the changes
+
+Focus ONLY on the changed lines (additions and modifications), not the entire codebase context.
+
+Respond with a JSON object in this exact format:
+{
+  "score": <number 1-10>,
+  "summary": "<brief overall assessment>",
+  "fileReviews": [
+    {
+      "path": "<file path>",
+      "issues": [
+        {
+          "severity": "<critical|warning|info>",
+          "title": "<short title>",
+          "description": "<detailed description>",
+          "line": <line number if applicable, null otherwise>,
+          "suggestion": "<how to fix>",
+          "codeExample": "<optional fixed code>"
+        }
+      ],
+      "suggestions": ["<improvement suggestion>"]
+    }
+  ],
+  "overallSuggestions": ["<general improvement>"]
+}
+
+Important:
+- Score 8-10: Excellent changes, minimal or no issues
+- Score 6-7: Good changes with minor issues
+- Score 4-5: Changes need improvement
+- Score 1-3: Critical issues that should be addressed before merging
+- Focus on actionable feedback
+- Be constructive and specific
+```
+
+### User Prompt Template
+
+```
+Here is the diff to review:
+
+{diffSummary}
+
+---
+
+{diffContent}
+
+{additionalContext ? `\nAdditional context: ${additionalContext}` : ''}
+
+Please review these changes and provide your feedback in the specified JSON format.
+```
+
+### Parameters
+
+- **parsedDiff** (ParsedDiff): Parsed diff object containing files, hunks, and line changes
+- **additionalContext** (string, optional): Additional context about the changes (e.g., "This is a security fix for user authentication")
+- **config** (AppConfig): Configuration including model settings
+
+### Model Configuration
+
+- **Model**: `@cf/meta/llama-3.3-70b-instruct-fp8-fast`
+- **Max Tokens**: 2000 (inherited from config)
+- **Temperature**: 0.3 (inherited from config, lower for more consistent reviews)
+
+### Expected Response Format
+
+```json
+{
+  "score": 7,
+  "summary": "Good changes overall with minor security concerns.",
+  "fileReviews": [
+    {
+      "path": "src/auth.js",
+      "issues": [
+        {
+          "severity": "warning",
+          "title": "Potential SQL Injection",
+          "description": "User input is directly concatenated into SQL query.",
+          "line": 15,
+          "suggestion": "Use parameterized queries or prepared statements.",
+          "codeExample": "const query = 'SELECT * FROM users WHERE id = ?';\nreturn db.query(query, [userId]);"
+        }
+      ],
+      "suggestions": ["Add input validation", "Consider using an ORM"]
+    }
+  ],
+  "overallSuggestions": ["Add unit tests for new authentication logic"]
+}
+```
+
+### Prompt Engineering Decisions
+
+1. **Diff-Focused**: Explicitly instructs to focus only on changed lines, not the entire codebase
+2. **File-by-File Structure**: Organizes feedback by file path for better navigation
+3. **Line-Specific Feedback**: Includes line numbers when applicable for precise issue location
+4. **Context Support**: Allows additional context to be provided for better understanding
+5. **Score Guidelines**: Clear scoring criteria helps maintain consistency
+6. **Actionable Suggestions**: Emphasizes constructive, specific feedback with code examples
+
+---
+
 ## Implementation Notes
 
 - All prompts are designed for Llama 3.3 70B via Cloudflare Workers AI
 - Response parsing includes fallbacks for non-JSON responses
 - Temperature and token settings are tuned for this specific use case
 - The nested response structure `{"response": {...}}` is handled in the parsing logic
+- Diff review uses the same model configuration as code review for consistency

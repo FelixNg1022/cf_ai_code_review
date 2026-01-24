@@ -2,7 +2,7 @@
  * React Bits-inspired text reveal animation
  * Monochrome-friendly text animation component
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 interface TextRevealProps {

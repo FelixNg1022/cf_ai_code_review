@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Code2 } from 'lucide-react';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 const LANGUAGES = [
   'javascript',
@@ -36,7 +35,6 @@ interface CodeInputProps {
 export function CodeInput({ onSubmit, isLoading }: CodeInputProps) {
   const [code, setCode] = useState('');
   const [language, setLanguage] = useState('javascript');
-  const { ref, isVisible } = useScrollReveal({ threshold: 0.2 });
 
   const handleSubmit = () => {
     if (code.trim()) {
@@ -45,11 +43,8 @@ export function CodeInput({ onSubmit, isLoading }: CodeInputProps) {
   };
 
   return (
-    <Card 
-      ref={ref}
-      className={`transition-all duration-500 hover-lift glow-effect group ${
-        isVisible ? 'animate-slide-in-bottom opacity-100' : 'opacity-0'
-      }`}
+    <Card
+      className="transition-all duration-500 hover-lift glow-effect group animate-slide-in-bottom"
     >
       <CardHeader className="pb-4">
         <CardTitle className="flex items-center gap-2 text-xl font-semibold tracking-tight">
@@ -63,7 +58,7 @@ export function CodeInput({ onSubmit, isLoading }: CodeInputProps) {
             Programming Language
           </Label>
           <Select value={language} onValueChange={setLanguage}>
-            <SelectTrigger 
+            <SelectTrigger
               id="language"
               className="h-11 bg-secondary hover:bg-secondary/80 transition-colors"
             >
@@ -71,8 +66,8 @@ export function CodeInput({ onSubmit, isLoading }: CodeInputProps) {
             </SelectTrigger>
             <SelectContent>
               {LANGUAGES.map((lang) => (
-                <SelectItem 
-                  key={lang} 
+                <SelectItem
+                  key={lang}
                   value={lang}
                 >
                   {lang.charAt(0).toUpperCase() + lang.slice(1)}

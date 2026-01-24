@@ -11,17 +11,20 @@ import {
 } from '@/components/ui/accordion';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 // @ts-ignore - style import
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
+import { vscDarkPlus, oneLight } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import type { CodeReview, ReviewResult } from '@/types';
+import { useTheme } from '@/hooks/useTheme';
 import { AlertTriangle, Info, CheckCircle2, Bug, Download, FileText } from 'lucide-react';
 import { exportReviewAsMarkdown, exportReviewAsJSON, downloadMarkdown } from '@/lib/export';
 import { ScoreCounter } from '@/components/ScoreCounter';
+import { ShareButton } from '@/components/ShareButton';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 
 interface ReviewDisplayProps {
   review: ReviewResult;
   language: string;
   codeReview?: CodeReview; // Full review object for export
+  sessionId?: string; // For sharing functionality
 }
 
 const severityConfig = {
@@ -45,8 +48,9 @@ const severityConfig = {
   },
 };
 
-export function ReviewDisplay({ review, language, codeReview }: ReviewDisplayProps) {
+export function ReviewDisplay({ review, language, codeReview, sessionId }: ReviewDisplayProps) {
   const { ref, isVisible } = useScrollReveal({ threshold: 0.2 });
+  const { isDark } = useTheme();
 
   const handleExportMarkdown = () => {
     if (!codeReview) return;
@@ -118,7 +122,7 @@ export function ReviewDisplay({ review, language, codeReview }: ReviewDisplayPro
                       <p className="text-xs font-medium mb-2">Example fix:</p>
                       <SyntaxHighlighter
                         language={language}
-                        style={vscDarkPlus}
+                        style={isDark ? vscDarkPlus : oneLight}
                         customStyle={{
                           borderRadius: '8px',
                           fontSize: '13px',
@@ -167,6 +171,9 @@ export function ReviewDisplay({ review, language, codeReview }: ReviewDisplayPro
           )}
           {codeReview && (
             <div className="flex gap-2 animate-fade-in" style={{ animationDelay: '200ms' }}>
+              {sessionId && (
+                <ShareButton reviewId={codeReview.id} sessionId={sessionId} />
+              )}
               <Button
                 variant="outline"
                 size="sm"

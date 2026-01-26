@@ -19,11 +19,11 @@ class_name = "UserStore"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["SessionStore"]
+new_sqlite_classes = ["SessionStore"]
 
 [[migrations]]
 tag = "v2"
-new_classes = ["UserStore"]
+new_sqlite_classes = ["UserStore"]
 
 [ai]
 binding = "AI"
@@ -40,7 +40,8 @@ id = "15d3b48a2ebb4ec8a8ab16625d1a7b54"
 preview_id = "90694205a7414e74be2df8e74aee30ad"
 
 [vars]
-ENVIRONMENT = "development"
+ENVIRONMENT = "production"
+ALLOWED_ORIGINS = "https://cf-ai-code-review-frontend.pages.dev"
 # GitHub OAuth App Client ID (create at https://github.com/settings/developers)
 # GITHUB_CLIENT_ID = "your-github-client-id"
 

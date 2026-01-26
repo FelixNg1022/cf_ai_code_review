@@ -2,8 +2,18 @@
 
 An AI-powered code review application built on Cloudflare Workers, featuring real-time code analysis, detailed feedback, and conversation history.
 
+## 🌐 Live Demo
+
+**Try it now:** [https://cf-ai-code-review-frontend.pages.dev](https://cf-ai-code-review-frontend.pages.dev)
+
+| Component | URL |
+|-----------|-----|
+| Frontend | https://cf-ai-code-review-frontend.pages.dev |
+| Backend API | https://cf-ai-code-review.wuchuoxi.workers.dev |
+
 ## 📖 Table of Contents
 
+- [Live Demo](#-live-demo)
 - [Features](#-features)
 - [Requirements](#-requirements)
 - [Setup Instructions](#️-setup-instructions)
@@ -97,9 +107,11 @@ GITHUB_TOKEN=your_github_personal_access_token
 **Setting up GitHub OAuth:**
 1. Go to GitHub Settings → Developer settings → OAuth Apps
 2. Create a new OAuth App
-3. Set Authorization callback URL to: `http://localhost:8787/api/auth/callback` (dev) or your production URL
-4. Copy Client ID and Client Secret to `.dev.vars`
-5. Generate a random secret for `AUTH_SECRET` (e.g., using `openssl rand -hex 32`)
+3. Set Authorization callback URL to:
+   - **Development**: `http://localhost:8787/api/auth/github/callback`
+   - **Production**: `https://cf-ai-code-review.wuchuoxi.workers.dev/api/auth/github/callback`
+4. Copy Client ID and Client Secret to `.dev.vars` (dev) or use `wrangler secret put` (production)
+5. Generate a random secret for `AUTH_SECRET` (e.g., using `openssl rand -base64 32`)
 
 ### 4. Run Locally
 
@@ -142,19 +154,45 @@ cd frontend && npm run build
 npx wrangler deploy
 ```
 
-### 6. Deploy to Cloudflare Pages
+### 6. Deploy to Cloudflare
 
-1. **Build the frontend**:
-   ```bash
-   cd frontend && npm run build
-   ```
+The application is deployed to Cloudflare with the following URLs:
+- **Frontend**: https://cf-ai-code-review-frontend.pages.dev
+- **Backend**: https://cf-ai-code-review.wuchuoxi.workers.dev
 
-2. **Deploy via Wrangler** (or use Cloudflare Pages dashboard):
-   ```bash
-   npx wrangler pages deploy frontend/dist
-   ```
+#### Deploy the Worker (Backend)
 
-3. **Update API URL**: Set `VITE_API_URL` in Cloudflare Pages environment variables to your worker URL.
+```bash
+# Build and deploy
+npm run build
+npx wrangler deploy
+```
+
+#### Deploy the Frontend (Cloudflare Pages)
+
+```bash
+# Build with production API URL
+cd frontend
+VITE_API_URL=https://cf-ai-code-review.wuchuoxi.workers.dev npm run build
+cd ..
+
+# Deploy to Pages
+npx wrangler pages deploy frontend/dist --project-name cf-ai-code-review-frontend
+```
+
+#### Set Production Secrets
+
+```bash
+npx wrangler secret put GITHUB_CLIENT_ID
+npx wrangler secret put GITHUB_CLIENT_SECRET
+npx wrangler secret put AUTH_SECRET
+```
+
+#### GitHub OAuth Configuration
+
+For production, configure your GitHub OAuth App with:
+- **Homepage URL**: `https://cf-ai-code-review-frontend.pages.dev`
+- **Authorization callback URL**: `https://cf-ai-code-review.wuchuoxi.workers.dev/api/auth/github/callback`
 
 ## 📁 Project Structure
 

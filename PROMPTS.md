@@ -2,6 +2,8 @@
 
 This document contains all AI prompts used in the AI Code Review Assistant project. All prompts are designed to work with Llama 3.3 70B via Cloudflare Workers AI.
 
+> **Try it live:** [https://cf-ai-code-review-frontend.pages.dev](https://cf-ai-code-review-frontend.pages.dev)
+
 ## 📋 Table of Contents
 
 1. [Code Review Prompt](#code-review-prompt)
